@@ -48,7 +48,7 @@ main{flex:1;min-height:0;overflow:auto}
 .ph svg{width:40%;max-width:120px;opacity:.55;margin:0 auto 6px}
 </style>
 <header class="top">
-  <button class="brand" data-act="home" aria-label="חזרה לקטלוג">
+  <button class="brand" data-act="home" aria-label="רהיטי נוף, חזרה לקטלוג">
     <svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><path d="M0 28L14 9l8 10 6-7 12 16z" fill="#e2a52a"/><path d="M14 9l8 10-5 9H0z" fill="#fff" fill-opacity=".18"/><circle cx="32" cy="6" r="4" fill="#fff" fill-opacity=".85"/></svg>
     <b>רהיטי נוף</b>
   </button>
@@ -144,6 +144,11 @@ tr.tot td{font:700 20px Rubik,sans-serif;border-bottom:0;padding-top:14px}
 .form input,.form select,.form textarea{font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:46px}
 .form .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
 .err{color:#b3261e;font-size:14px;font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.privacy{font-size:14px;color:var(--muted);margin:0}
+#a11y{max-width:620px;border:0;border-radius:16px;padding:26px 28px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#a11y::backdrop{background:rgba(20,26,20,.55)}
+#a11y h2{margin:0 0 10px}#a11y ul{padding-inline-start:20px;margin:8px 0}#a11y li{margin:4px 0}#a11y form{margin-top:14px}
 .disc{font-size:14px;color:var(--muted);border-inline-start:4px solid var(--acc);padding:6px 12px;background:var(--selbg);border-radius:4px;margin:0}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .done{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,56px) max(4vw,16px);display:grid;gap:18px}
@@ -155,6 +160,16 @@ tr.tot td{font:700 20px Rubik,sans-serif;border-bottom:0;padding-top:14px}
 </style>
 
 <main id="app"></main>
+<div id="sr" class="sr-only" role="status" aria-live="polite"></div>
+<dialog id="a11y" aria-labelledby="a11y-h"><h2 id="a11y-h">הצהרת נגישות</h2>
+<p>אנחנו רוצים שכל לקוח יוכל להשתמש באפליקציה בעצמו. בגרסה הזו נעשו ההתאמות הבאות:</p>
+<ul><li>כל הפעולות הן כפתורים אמיתיים, ואפשר להפעיל אותן גם במקלדת, עם סימון ברור של הכפתור הנוכחי.</li>
+<li>לכל תמונה יש תיאור, ולכל שדה בטופס יש תווית. שגיאות בטופס מוצגות במילים ומקושרות לשדה.</li>
+<li>קורא מסך מודיע כשעוברים מסך, כשההדמיה בהכנה וכשהיא מוכנה.</li>
+<li>הטקסט בעברית ומימין לשמאל, בניגודיות שעומדת ב-WCAG ברמה AA, ואפשר להגדיל אותו בדפדפן.</li></ul>
+<p>האפליקציה נבדקה בבדיקה אוטומטית (axe) ובבדיקה ידנית בסיסית, לפי WCAG 2.1 ברמה AA. היא עוד לא נבדקה בידי מורשה נגישות, ויכול להיות שנשארו בה פערים.</p>
+<p>נתקלתם בקושי? פנו למוכר בחנות, והוא ישלים איתכם את ההזמנה. עדכון אחרון: דצמבר 2026.</p>
+<form method="dialog"><button class="go">סגירה</button></form></dialog>
 
 <script>
 {
@@ -331,7 +346,7 @@ function steps(){const i={catalog:0,config:1,summary:2,done:2}[st.screen];docume
 function vCatalog(){return `<section class="cat"><h1>קטלוג חדר שינה</h1><p class="lead">בחרו דגם, ואחר כך צבעים ותוספות מהקטלוג. בסוף תקבלו הדמיה של הרהיט כפי שבחרתם, עם מספרי הדוגמאות שתמצאו כאן בחנות.</p>
  <div class="cards">${api.catalog().map(m=>{const inP=m.inPhoto.map(id=>byId(ADDONS,id)).filter(Boolean);const extra=inP.reduce((s,a)=>s+a.add,0);
   return `<button class="card" data-act="open" data-id="${m.id}"><div class="thumb">${pic(m.photo,`צילום ${m.name}`)}</div><div class="info"><h2>${m.name}</h2><span class="kind">${m.desc.startsWith(m.kind.split(' ')[0])?m.desc:`${m.kind} · ${m.desc}`}</span>${inP.length?`<span class="inphoto">בתמונה: ${inP.map(a=>a.name).join(', ')} (תוספת ${nis(extra)})</span>`:''}<span class="from">החל מ-${nis(m.base+(m.widths?Math.min(0,...WIDTHS.filter(w=>okFor(m,w)).map(w=>w.add)):0))}</span></div></button>`}).join('')}</div>
- <p class="note">${{loading:'טוענים את הקטלוג המעודכן של החנות…',live:'הקטלוג מעודכן מהמערכת של החנות.',offline:'מוצג הקטלוג השמור. אין כרגע חיבור למערכת של החנות.'}[CAT_STATUS]} ${CAT_STATUS!=='loading'?'<button class="linkbtn" data-act="refresh">רענון קטלוג</button>':''} דגמים, מחירים וצבעים לדוגמה, לצורך הדגמת המערכת.</p></section>`}
+ <p class="note">${{loading:'טוענים את הקטלוג המעודכן של החנות…',live:'הקטלוג מעודכן מהמערכת של החנות.',offline:'מוצג הקטלוג השמור. אין כרגע חיבור למערכת של החנות.'}[CAT_STATUS]} ${CAT_STATUS!=='loading'?'<button class="linkbtn" data-act="refresh">רענון קטלוג</button>':''} דגמים, מחירים וצבעים לדוגמה, לצורך הדגמת המערכת. <button class="linkbtn" data-act="a11y">הצהרת נגישות</button></p></section>`}
 
 function vView(m,c){const s=state(m,c),k=keyOf(m,c),r=st.render;
  if(s==='base')return {tag:'הדגם הבסיסי',html:`<div class="view">${pic(m.basePhoto,`צילום בסיס של ${m.name}`)}</div>`};
@@ -351,7 +366,7 @@ function stage(m,c,withAi){const v=vView(m,c),req=buildRequest(m,c);
  return `<section class="stage"><div class="head"><h1>${m.name}</h1><span class="tag">${v.tag}</span></div>${v.html}${vPicked(m,c)}
  ${withAi&&state(m,c)==='custom'?`<details class="ai"><summary>ההוראה שתישלח לשירות עריכת התמונות</summary><pre>${esc(req.prompt)}\n\nתמונות: ${esc(req.images.join(', '))}</pre></details>`:''}</section>`}
 
-function swatches(key,list,cur,sub){return `<div class="sws"><button class="sw" data-act="set" data-k="${key}" data-sub="${sub||''}" data-v="" aria-pressed="${!cur}"><span class="dot">כמו<br>בצילום</span><span>ללא שינוי</span></button>${list.map(f=>`<button class="sw" data-act="set" data-k="${key}" data-sub="${sub||''}" data-v="${f.id}" aria-pressed="${cur===f.id}" aria-label="${f.name} ${f.code}"><span class="dot" style="background:${f.hex}">${srcOf(f.img)?`<img src="${srcOf(f.img)}" alt="">`:''}</span><span>${f.name}</span><span class="code">${f.code}${f.add?' · +'+f.add:''}</span></button>`).join('')}</div>`}
+function swatches(key,list,cur,sub){return `<div class="sws"><button class="sw" data-act="set" data-k="${key}" data-sub="${sub||''}" data-v="" aria-pressed="${!cur}"><span class="dot">כמו<br>בצילום</span><span>ללא שינוי</span></button>${list.map(f=>`<button class="sw" data-act="set" data-k="${key}" data-sub="${sub||''}" data-v="${f.id}" aria-pressed="${cur===f.id}"><span class="dot" style="background:${f.hex}">${srcOf(f.img)?`<img src="${srcOf(f.img)}" alt="">`:''}</span><span>${f.name}</span><span class="code">${f.code}${f.add?' · +'+f.add:''}</span></button>`).join('')}</div>`}
 function vConfig(){const m=st.m,c=st.c,L=lines(m,c);let g='';
  for(const s of m.surfaces)g+=`<div class="grp"><h3>צבע ${s}<span>${L.find(l=>l.label==='צבע '+s).text}</span></h3>${swatches('surf',FORMICA.filter(f=>okFor(m,f)),c.surf[s],s)}</div>`;
  if(m.fabric)g+=`<div class="grp"><h3>בד ריפוד לראש המיטה<span>${L.find(l=>l.label==='בד ריפוד').text}</span></h3>${swatches('fabric',FABRIC.filter(f=>okFor(m,f)),c.fabric)}</div>`;
@@ -361,38 +376,44 @@ function vConfig(){const m=st.m,c=st.c,L=lines(m,c);let g='';
  return `<div class="cfg">${stage(m,c,true)}<section class="panel"><div class="opts" id="opts"><div class="tools">${m.inPhoto.length?'<button class="ghost" data-act="asphoto">כמו בתמונה</button>':''}<button class="ghost" data-act="reset">התחלה מחדש</button><button class="ghost" data-act="home">דגם אחר</button></div>${g}</div>
  <div class="pricebar"><div class="price"><small>מחיר משוער</small>${nis(total(m,c))}</div><button class="go" data-act="summary">להצעת מחיר</button></div></section></div>`}
 
-function field(id,label,type){const e=st.err[id];return `<label for="f-${id}">${label} *<input id="f-${id}" name="${id}" type="${type}" value="${esc(st.form[id])}" ${type==='tel'?'inputmode="tel"':''} autocomplete="${{name:'name',phone:'tel',email:'email'}[id]}">${e?`<span class="err">${e}</span>`:''}</label>`}
+/* autocomplete="off": בטאבלט משותף הדפדפן לא שומר ולא מציע פרטים של לקוחות קודמים */
+function field(id,label,type){const e=st.err[id];return `<label for="f-${id}"><span>${label} <span aria-hidden="true">*</span></span><input id="f-${id}" name="${id}" type="${type}" value="${esc(st.form[id])}" ${type==='tel'?'inputmode="tel"':''} autocomplete="off" autocapitalize="off" spellcheck="false" required aria-required="true"${e?` aria-invalid="true" aria-describedby="e-${id}"`:''}>${e?`<span class="err" id="e-${id}">${e}</span>`:''}</label>`}
 function vSummary(){const m=st.m,c=st.c;
  return `<div class="sum">${stage(m,c,false)}<section class="side"><h2>הצעת מחיר</h2>
  <div style="overflow-x:auto"><table><thead><tr><th>פריט</th><th>בחירה</th><th style="text-align:end">מחיר</th></tr></thead><tbody>${lines(m,c).map((l,i)=>`<tr><td>${l.label}</td><td>${l.text}</td><td class="n">${i?(l.add?(l.add>0?'+':'−')+nis(Math.abs(l.add)):'כלול'):nis(l.add)}</td></tr>`).join('')}<tr class="tot"><td colspan="2">סה"כ משוער</td><td class="n">${nis(total(m,c))}</td></tr></tbody></table></div>
  <p class="disc">המחיר משוער וכולל מע"מ. ההדמיה להמחשה בלבד: הגוון הסופי לפי דוגמת הפורמיקה בחנות, והתוספות כפי שהן מופיעות בקטלוג.</p>
- <form class="form" id="qform" novalidate><h2>לאן לשלוח את ההצעה?</h2>${field('name','שם מלא','text')}<div class="two">${field('phone','טלפון','tel')}${field('email','מייל','email')}</div>
+ <form class="form" id="qform" novalidate autocomplete="off"><h2>לאן לשלוח את ההצעה?</h2>${field('name','שם מלא','text')}<div class="two">${field('phone','טלפון','tel')}${field('email','מייל','email')}</div>
  <label for="f-rep">המוכר שליווה אתכם<select id="f-rep" name="rep">${REPS.map(r=>`<option value="${r.id}" ${st.form.rep===r.id?'selected':''}>${r.name}</option>`).join('')}</select></label>
- <label for="f-notes">הערות להזמנה<textarea id="f-notes" name="notes" rows="2">${esc(st.form.notes)}</textarea></label>
+ <label for="f-notes">הערות להזמנה<textarea id="f-notes" name="notes" rows="2" autocomplete="off">${esc(st.form.notes)}</textarea></label>
+ <p class="privacy">השדות המסומנים ב-* הם חובה. הפרטים נשמרים במערכת של רהיטי נוף ובשירותי הענן שהיא עובדת איתם, ומשמשים רק להצעת המחיר ולקשר איתכם לגביה.</p>
  <div class="actions"><button class="go" type="submit">שליחת ההצעה</button><button class="ghost" type="button" data-act="back">חזרה לעריכה</button></div></form></section></div>`}
 function vDone(){const q=st.quote,f=q.fields;
  return `<section class="done"><div class="ok"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
  <h1>תודה ${esc(q.customer.name)}, ${q.saved?'ההצעה נשמרה':'ההצעה מוכנה'}</h1><div><div style="color:var(--muted)">מספר הצעה</div><div class="qno">${f['מספר הצעה']}</div></div>
  <p>${esc(st.m.kind)} ${esc(st.m.name)}, ${nis(q.total)}. ${esc(byId(REPS,q.rep).name)} ימשיך איתכם מכאן.</p>
  ${q.saved?`<div class="demo"><b>ההצעה נשמרה במערכת.</b> סיכום ההצעה יישלח במייל ל-<span dir="ltr">${esc(q.customer.email)}</span>, והמוכר יקבל התראה.</div>`:`<div class="demo"><b>ההצעה לא נשלחה לשרת.</b> בתצוגה המקדימה של Claude זה צפוי, כי היא חוסמת פנייה לשירותים חיצוניים. כדי לשמור באמת, פתחו את הקובץ בדפדפן. <small dir="ltr">(${esc(q.error||'')})</small></div>`}
- <details><summary>הרשומה שתישמר ב-Airtable</summary><pre>${esc(JSON.stringify(q,null,2))}</pre></details>
  <div class="actions"><button class="go" data-act="restart">לקוח חדש</button><span style="color:var(--muted);font-size:14px">המסך יחזור לקטלוג בעוד דקה</span></div></section>`}
 
 function render(){const o=document.getElementById('opts'),top=o?o.scrollTop:0;
  document.getElementById('app').innerHTML={catalog:vCatalog,config:vConfig,summary:vSummary,done:vDone}[st.screen]();
  const n=document.getElementById('opts');if(n)n.scrollTop=top;steps()}
-function go(s){st.screen=s;render();document.getElementById('app').scrollTop=0}
+function announce(t){const n=document.getElementById('sr');n.textContent='';setTimeout(()=>{n.textContent=t},60)}
+/* במעבר מסך: הפוקוס עובר לכותרת, וקורא המסך מודיע איפה אנחנו */
+function go(s){st.screen=s;render();document.getElementById('app').scrollTop=0;
+ const h=document.querySelector('#app .side > h2')||document.querySelector('#app h1, #app h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
+ announce({catalog:'קטלוג חדר שינה',config:`התאמת ${st.m?st.m.name:''}`,summary:'סיכום הצעת המחיר',done:'ההצעה נשמרה'}[s]||'')}
 
 /* ================= אירועים ================= */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,m=st.m;
+ if(a==='a11y'){document.getElementById('a11y').showModal();return}
  if(a==='home'||a==='restart'){if(a==='restart')st.form=blankForm();st.err={};st.render=null;go('catalog')}
  else if(a==='open'){st.m=byId(MODELS,b.dataset.id);st.c=fresh(st.m);st.render=null;go('config')}
  else if(a==='set'){const k=b.dataset.k,v=b.dataset.v||null,sub=b.dataset.sub;
   if(k==='surf')st.c.surf[sub]=v;else if(k==='add')st.c.add[sub]=v;else if(k==='width')st.c.width=v;else st.c[k]=v;render()}
  else if(a==='asphoto'){st.c=fresh(m);for(const id of m.inPhoto){const x=byId(ADDONS,id);if(x)st.c.add[x.type]=id}render()}
  else if(a==='reset'){st.c=fresh(m);render()}
- else if(a==='render'){const key=keyOf(m,st.c);st.render={key,status:'loading'};render();
-  try{const r=await api.render(buildRequest(m,st.c));if(st.render&&st.render.key===key){st.render={key,status:'done',img:r.img,id:r.id};render()}}
+ else if(a==='render'){const key=keyOf(m,st.c);st.render={key,status:'loading'};render();announce('מכינים את ההדמיה. זה לוקח בערך 20 שניות');
+  try{const r=await api.render(buildRequest(m,st.c));if(st.render&&st.render.key===key){st.render={key,status:'done',img:r.img,id:r.id};render();announce('ההדמיה מוכנה')}}
   catch(err){if(st.render&&st.render.key===key){st.render={key,status:'error',error:String(err.message||err)};render()}}}
  else if(a==='summary')go('summary');
  else if(a==='refresh'){imgRetry=false;loadCatalog(true)}
@@ -406,14 +427,14 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='qform')return;e.p
  if(f.name.trim().length<2)err.name='נא למלא שם';
  if(!/^0\d{1,2}-?\d{7}$/.test(f.phone.replace(/\s/g,'')))err.phone='מספר טלפון לא תקין';
  if(!/^\S+@\S+\.\S+$/.test(f.email.trim()))err.email='כתובת מייל לא תקינה';
- st.err=err;if(Object.keys(err).length){render();return}
+ st.err=err;if(Object.keys(err).length){render();const x=document.querySelector('[aria-invalid="true"]');if(x)x.focus();announce('יש שדות שצריך לתקן בטופס');return}
  const d=new Date(),p=x=>String(x).padStart(2,'0'),m=st.m,c=st.c;
  const opts=[...Object.values(c.surf),c.fabric,m.widths?c.width:null].filter(Boolean);
  const q={customer:{name:f.name.trim(),phone:f.phone.trim(),email:f.email.trim()},rep:f.rep,total:total(m,c),
   fields:{'מספר הצעה':`NF-${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`,'סטטוס':'חדשה','דגם':[m.id],'אפשרויות שנבחרו':opts,'תוספות שנבחרו':chosenAdd(c),'מוכר':[f.rep],'הערות':f.notes.trim()}};
  q.renderId=(st.render&&st.render.status==='done'&&st.render.key===keyOf(m,c)&&st.render.id)||'';
  sending=true;const btn=e.target.querySelector('button[type=submit]');if(btn){btn.disabled=true;btn.textContent='שולחים…'}
- try{st.quote=await api.saveQuote(q)}finally{sending=false}go('done');
+ try{st.quote=await api.saveQuote(q)}finally{sending=false}st.form=blankForm();st.err={};go('done');
  clearTimeout(idle);idle=setTimeout(()=>{if(st.screen==='done'){st.form=blankForm();st.render=null;go('catalog')}},60000);
 });
 render();loadCatalog();

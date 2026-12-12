@@ -1,6 +1,6 @@
 /* רואה-רהיט: שומר את קבצי האפליקציה במכשיר, כדי שתיפתח מהר וגם בלי אינטרנט.
    בקשות ל-Make (קטלוג, הדמיה, הצעה) לא נשמרות כאן ותמיד יוצאות לרשת. */
-const CACHE = 'roeh-rahit-v1';
+const CACHE = 'roeh-rahit-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
